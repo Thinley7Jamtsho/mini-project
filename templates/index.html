@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Property Listings</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    body { background:#f8f9fa; }
+    .property-card:hover { transform: translateY(-4px); transition: 0.2s; }
+  </style>
+</head>
+<body>
+  <div class="container my-5">
+    <h1 class="text-center mb-4">🏡 Property Listings</h1>
+
+    <div class="row mb-4 justify-content-center">
+      <div class="col-md-6">
+        <div class="input-group">
+          <input type="text" id="suburbInput" class="form-control"
+                 placeholder="Enter suburb (e.g. Belmont North NSW)"
+                 value="Belmont North NSW">
+          <button id="loadBtn" class="btn btn-primary">Search</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="status" class="text-center text-muted mb-3">Loading...</div>
+
+    <div id="propertyList" class="row g-4 justify-content-center"></div>
+  </div>
+
+  <script>
+    async function loadProperties() {
+      const suburb = document.getElementById("suburbInput").value.trim() || "Belmont North NSW";
+      const status = document.getElementById("status");
+      const list = document.getElementById("propertyList");
+
+      status.textContent = "Loading...";
+      list.innerHTML = "";
+
+      try {
+        const res = await fetch(`/api/properties?suburb=${encodeURIComponent(suburb)}`);
+        const data = await res.json();
+        const props = data.properties || [];
+
+        status.textContent = `Showing ${props.length} listings for ${suburb}`;
+        list.innerHTML = props.map(p => `
+          <div class="col-md-4">
+            <div class="card property-card shadow-sm h-100">
+              <div class="card-body">
+                <h5 class="card-title">${p.address}</h5>
+                <p class="card-text">
+                  🛏️ ${p.bedrooms ?? "—"} &nbsp;&nbsp; 🛁 ${p.bathrooms ?? "—"}
+                </p>
+                <p class="text-muted">${p.description.slice(0, 120)}...</p>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        status.textContent = "Error loading data: " + err.message;
+      }
+    }
+
+    document.getElementById("loadBtn").addEventListener("click", loadProperties);
+    document.addEventListener("DOMContentLoaded", loadProperties);
+  </script>
+</body>
+</html>
